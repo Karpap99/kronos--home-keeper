@@ -344,3 +344,9 @@
 .device-detail-panel {
   max-width: 520px;
 }
+
+.error-text {
+  margin: 0;
+  color: #f87171;
+  font-size: 0.875rem;
+}

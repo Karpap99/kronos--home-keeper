@@ -1,16 +1,30 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { clearAuthError, login, register } from '../store/authSlice';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 
 export function AuthPage() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { status, error } = useAppSelector((state) => state.auth);
+
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    navigate('/');
+    const action = isSignUp ? register : login;
+    const result = await dispatch(action({ email, password }));
+
+    if (login.fulfilled.match(result) || register.fulfilled.match(result)) {
+      navigate('/');
+    }
+  };
+
+  const handleToggleMode = () => {
+    dispatch(clearAuthError());
+    setIsSignUp((prev) => !prev);
   };
 
   return (
@@ -24,19 +38,6 @@ export function AuthPage() {
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          {isSignUp && (
-            <label className="field">
-              <span>Name</span>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Alex"
-                required
-              />
-            </label>
-          )}
-
           <label className="field">
             <span>Email</span>
             <input
@@ -55,12 +56,27 @@ export function AuthPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
+              minLength={8}
               required
             />
           </label>
 
-          <button type="submit" className="primary-btn">
-            {isSignUp ? 'Create Account' : 'Sign In'}
+          {error && (
+            <p className="error-text" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="primary-btn"
+            disabled={status === 'loading'}
+          >
+            {status === 'loading'
+              ? 'Please wait...'
+              : isSignUp
+                ? 'Create Account'
+                : 'Sign In'}
           </button>
         </form>
 
@@ -71,7 +87,7 @@ export function AuthPage() {
           <button
             type="button"
             className="link-btn"
-            onClick={() => setIsSignUp((prev) => !prev)}
+            onClick={handleToggleMode}
           >
             {isSignUp ? 'Sign In' : 'Sign Up'}
           </button>

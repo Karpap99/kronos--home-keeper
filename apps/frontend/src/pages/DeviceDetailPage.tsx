@@ -1,16 +1,15 @@
-import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { INITIAL_DEVICES } from '../data/devices';
+import { toggleDevice, updateDevice } from '../store/devicesSlice';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 
 export function DeviceDetailPage() {
   const { deviceId } = useParams<{ deviceId: string }>();
-  const initialDevice = INITIAL_DEVICES.find((d) => d.id === deviceId);
+  const dispatch = useAppDispatch();
+  const device = useAppSelector((state) =>
+    state.devices.items.find((d) => d.id === deviceId),
+  );
 
-  const [name, setName] = useState(initialDevice?.name ?? '');
-  const [room, setRoom] = useState(initialDevice?.room ?? '');
-  const [isOn, setIsOn] = useState(initialDevice?.isOn ?? false);
-
-  if (!initialDevice) {
+  if (!device) {
     return (
       <div className="panel">
         <h1>Device not found</h1>
@@ -33,17 +32,17 @@ export function DeviceDetailPage() {
       <section className="panel device-detail-panel">
         <div className="panel-header">
           <div>
-            <h1>{name}</h1>
+            <h1>{device.name}</h1>
             <p className="muted">
-              {room} · {initialDevice.type}
+              {device.room} · {device.type}
             </p>
           </div>
           <button
             type="button"
-            className={isOn ? 'toggle-btn on' : 'toggle-btn'}
-            onClick={() => setIsOn((prev) => !prev)}
+            className={device.isOn ? 'toggle-btn on' : 'toggle-btn'}
+            onClick={() => dispatch(toggleDevice(device.id))}
           >
-            {isOn ? 'On' : 'Off'}
+            {device.isOn ? 'On' : 'Off'}
           </button>
         </div>
 
@@ -52,8 +51,16 @@ export function DeviceDetailPage() {
             <span>Device Name</span>
             <input
               type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={device.name}
+              onChange={(e) =>
+                dispatch(
+                  updateDevice({
+                    id: device.id,
+                    name: e.target.value,
+                    room: device.room,
+                  }),
+                )
+              }
             />
           </label>
 
@@ -61,8 +68,16 @@ export function DeviceDetailPage() {
             <span>Room</span>
             <input
               type="text"
-              value={room}
-              onChange={(e) => setRoom(e.target.value)}
+              value={device.room}
+              onChange={(e) =>
+                dispatch(
+                  updateDevice({
+                    id: device.id,
+                    name: device.name,
+                    room: e.target.value,
+                  }),
+                )
+              }
             />
           </label>
         </div>

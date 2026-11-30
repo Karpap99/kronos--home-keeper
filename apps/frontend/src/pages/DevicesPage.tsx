@@ -1,25 +1,12 @@
 import { useState } from 'react';
 import { DeviceCard } from '../components/DeviceCard';
-import { INITIAL_DEVICES } from '../data/devices';
-import type { SmartDevice } from '../types';
+import { toggleDevice } from '../store/devicesSlice';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 
 export function DevicesPage() {
-  const [devices, setDevices] = useState<SmartDevice[]>(INITIAL_DEVICES);
+  const dispatch = useAppDispatch();
+  const devices = useAppSelector((state) => state.devices.items);
   const [filter, setFilter] = useState<string>('all');
-
-  const handleToggle = (id: string) => {
-    setDevices((prev) =>
-      prev.map((device) =>
-        device.id === id
-          ? {
-              ...device,
-              isOn: !device.isOn,
-              statusText: !device.isOn ? 'Active' : 'Off',
-            }
-          : device,
-      ),
-    );
-  };
 
   const filteredDevices =
     filter === 'all' ? devices : devices.filter((d) => d.type === filter);
@@ -48,7 +35,11 @@ export function DevicesPage() {
 
       <div className="devices-grid">
         {filteredDevices.map((device) => (
-          <DeviceCard key={device.id} device={device} onToggle={handleToggle} />
+          <DeviceCard
+            key={device.id}
+            device={device}
+            onToggle={(id) => dispatch(toggleDevice(id))}
+          />
         ))}
       </div>
     </div>
