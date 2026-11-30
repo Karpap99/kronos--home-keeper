@@ -1,6 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { logout } from '../store/authSlice';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 
 export function Layout() {
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.auth.user);
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -19,13 +24,17 @@ export function Layout() {
           >
             Smart Devices
           </NavLink>
-          <NavLink
-            to="/auth"
-            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
-          >
-            Auth
-          </NavLink>
         </nav>
+        <div className="topbar-account">
+          {user && <span className="muted">{user.email}</span>}
+          <button
+            type="button"
+            className="logout-btn"
+            onClick={() => dispatch(logout())}
+          >
+            Sign Out
+          </button>
+        </div>
       </header>
       <main className="main-content">
         <Outlet />

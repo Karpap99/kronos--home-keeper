@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { clearAuthError, login, register } from '../store/authSlice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 
 export function AuthPage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { status, error } = useAppSelector((state) => state.auth);
+  const { status, error, user } = useAppSelector((state) => state.auth);
 
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
@@ -27,6 +27,10 @@ export function AuthPage() {
     setIsSignUp((prev) => !prev);
   };
 
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
+
   return (
     <div className="auth-container">
       <div className="panel auth-card">
@@ -45,6 +49,7 @@ export function AuthPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
+              autoComplete="email"
               required
             />
           </label>
@@ -56,7 +61,9 @@ export function AuthPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
+              autoComplete={isSignUp ? 'new-password' : 'current-password'}
               minLength={8}
+              maxLength={72}
               required
             />
           </label>

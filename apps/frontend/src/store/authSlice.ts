@@ -65,7 +65,11 @@ export const register = createAsyncThunk<
   }
 });
 
-export const fetchCurrentUser = createAsyncThunk<AuthUser, void, { rejectValue: string }>(
+export const fetchCurrentUser = createAsyncThunk<
+  AuthUser,
+  void,
+  { rejectValue: string; state: { auth: AuthState } }
+>(
   'auth/fetchCurrentUser',
   async (_, { rejectWithValue }) => {
     try {
@@ -75,6 +79,10 @@ export const fetchCurrentUser = createAsyncThunk<AuthUser, void, { rejectValue: 
       setStoredToken(null);
       return rejectWithValue(extractErrorMessage(error, 'Session expired'));
     }
+  },
+  {
+    condition: (_, { getState }) =>
+      Boolean(getState().auth.token) && getState().auth.status !== 'loading',
   },
 );
 

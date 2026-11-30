@@ -63,6 +63,10 @@ The request body for registration and login is:
 }
 ```
 
+For browser access, the backend allows `http://localhost:5173` by default. Set
+`FRONTEND_ORIGIN` to the frontend origin in production; multiple comma-separated
+origins are supported.
+
 ## PostgreSQL
 
 Copy `apps/backend/.env.example` to `apps/backend/.env` and set the database and JWT values.
