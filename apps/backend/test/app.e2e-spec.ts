@@ -1,14 +1,14 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
-import { APP_GUARD, Reflector } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppController } from '../src/app.controller.js';
 import { AppService } from '../src/app.service.js';
 import { AuthController } from '../src/auth/auth.controller.js';
-import { AuthGuard } from '../src/auth/auth.guard.js';
 import { AuthService } from '../src/auth/auth.service.js';
+import { JwtAuthGuard } from '../src/auth/guards/jwt-auth.guard.js';
+import { LocalAuthGuard } from '../src/auth/guards/local-auth.guard.js';
 import { UsersService } from '../src/auth/users.service.js';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
@@ -48,6 +48,10 @@ class UsersServiceMock {
     }
     return undefined;
   }
+
+  toPublicUser(user: { id: string; email: string }) {
+    return { id: user.id, email: user.email };
+  }
 }
 
 describe('AppController (e2e)', () => {
@@ -66,10 +70,9 @@ describe('AppController (e2e)', () => {
       providers: [
         AppService,
         AuthService,
-        Reflector,
-        AuthGuard,
+        JwtAuthGuard,
+        LocalAuthGuard,
         { provide: UsersService, useValue: users },
-        { provide: APP_GUARD, useClass: AuthGuard },
       ],
     }).compile();
 
