@@ -7,7 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { UserEntity } from './user.entity.js';
+import { HomeGroupEntity } from './home-group.entity.js';
 
 @Entity('smart_devices')
 export class SmartDeviceEntity {
@@ -32,9 +32,9 @@ export class SmartDeviceEntity {
   @Column({ name: 'status_text', type: 'text', default: '' })
   statusText: string;
 
-  @ManyToOne(() => UserEntity, { nullable: false, onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id' })
-  user: UserEntity;
+  @ManyToOne(() => HomeGroupEntity, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'home_group_id' })
+  homeGroup: HomeGroupEntity;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

@@ -1,7 +1,6 @@
+import { join } from 'node:path';
 import { ConfigService } from '@nestjs/config';
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { SmartDeviceEntity } from '../entities/smart-device.entity.js';
-import { UserEntity } from '../entities/user.entity.js';
 
 export function createTypeOrmOptions(
   config: ConfigService,
@@ -13,7 +12,7 @@ export function createTypeOrmOptions(
     username: config.get<string>('DB_USERNAME', 'kronos'),
     password: config.get<string>('DB_PASSWORD', 'kronos'),
     database: config.get<string>('DB_NAME', 'kronos'),
-    entities: [UserEntity, SmartDeviceEntity],
+    entities: [join(import.meta.dirname, '../entities/**/*.entity.{ts,js}')],
     synchronize: config.get<string>('NODE_ENV') !== 'production',
   };
 }

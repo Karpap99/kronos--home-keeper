@@ -2,9 +2,11 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  ManyToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { HomeGroupEntity } from './home-group.entity.js';
 
 @Entity('users')
 export class UserEntity {
@@ -16,6 +18,9 @@ export class UserEntity {
 
   @Column({ name: 'password_hash' })
   passwordHash: string;
+
+  @ManyToMany(() => HomeGroupEntity, (homeGroup) => homeGroup.members)
+  homeGroups: HomeGroupEntity[];
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

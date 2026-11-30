@@ -69,6 +69,11 @@ origins are supported.
 
 ## PostgreSQL
 
+Home groups can be shared by multiple users, and each smart device belongs to a
+home group. TypeORM manages the `home_groups`, `home_group_members`, and
+`smart_devices` tables. Entity files are discovered automatically from
+`src/entities` in development and the compiled `dist/entities` directory in production.
+
 Copy `apps/backend/.env.example` to `apps/backend/.env` and set the database and JWT values.
 
 Start PostgreSQL and the backend with Docker Compose:
